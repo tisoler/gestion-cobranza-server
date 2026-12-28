@@ -23,7 +23,6 @@ import { GestionesModule } from './gestiones/gestiones.module';
 import { PlanesPagoModule } from './planes-pago/planes-pago.module';
 import { ImportacionesModule } from './importaciones/importaciones.module';
 import { ReportesModule } from './reportes/reportes.module';
-import { MailModule } from './mail/mail.module';
 
 @Module({
   imports: [
@@ -66,7 +65,6 @@ import { MailModule } from './mail/mail.module';
     ReportesModule,
     UsuariosModule,
     NotificacionesModule,
-    MailModule,
   ],
   controllers: [AppController],
   providers: [AppService],
