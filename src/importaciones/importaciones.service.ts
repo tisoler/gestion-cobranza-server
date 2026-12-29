@@ -304,6 +304,7 @@ export class ImportacionesService {
   parseCsv(
     fileBuffer: Buffer,
     columnMapping: Record<string, string>,
+    target?: string,
   ): { headers: string[]; rows: Record<string, string>[] } {
     const records = parse(fileBuffer, {
       columns: true,
@@ -314,15 +315,20 @@ export class ImportacionesService {
     const headers = records.length > 0 ? Object.keys(records[0]) : [];
 
     const mappedRows: Record<string, string>[] = [];
-    const isPatente = Object.keys(columnMapping).some(
-      (k) => k === 'numero_patente',
-    );
-    const isTgiUrbano = Object.keys(columnMapping).some(
-      (k) => k === 'codigo_web',
-    );
-    const isTgiRural = Object.keys(columnMapping).some(
-      (k) => k === 'sup_hectarea',
-    );
+    const keys = Object.keys(columnMapping);
+    const targetNorm = (target || '').toLowerCase().replace(/-/g, '_');
+    const isPatente =
+      targetNorm === 'patentes' || keys.includes('numero_patente');
+    const isTgiUrbano =
+      targetNorm === 'tgi_urbano' ||
+      keys.includes('codigo_web') ||
+      keys.includes('sup_terreno');
+    // La superficie es opcional: un import TGI Rural válido puede no mapearla.
+    // Se detecta por target explícito o, como fallback, por numero_padron.
+    const isTgiRural =
+      targetNorm === 'tgi_rural' ||
+      keys.includes('sup_hectarea') ||
+      (!isPatente && !isTgiUrbano && keys.includes('numero_padron'));
 
     const camposValidos = isPatente
       ? CAMPOS_PATENTE_INTERNAL

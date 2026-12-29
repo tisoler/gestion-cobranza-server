@@ -82,6 +82,7 @@ export class ImportacionesController {
     const { headers, rows } = this.importacionesService.parseCsv(
       file.buffer,
       columnMapping,
+      target,
     );
 
     let resultado;
@@ -159,6 +160,7 @@ export class ImportacionesController {
     const { rows } = this.importacionesService.parseCsv(
       file.buffer,
       columnMapping,
+      'personas',
     );
 
     if (rows.length === 0) {
@@ -214,6 +216,7 @@ export class ImportacionesController {
     const { rows } = this.importacionesService.parseCsv(
       file.buffer,
       columnMapping,
+      'patentes',
     );
 
     if (rows.length === 0) {
@@ -264,7 +267,7 @@ export class ImportacionesController {
     } catch {
       throw new BadRequestException('El mapeo o los links deben ser JSON validos');
     }
-    const { rows } = this.importacionesService.parseCsv(file.buffer, columnMapping);
+    const { rows } = this.importacionesService.parseCsv(file.buffer, columnMapping, 'tgi_urbano');
     if (rows.length === 0) throw new BadRequestException('No se encontraron filas');
 
     const resultado = await this.importacionesService.importTgiUrbano(rows, personLinks, req.user?.idEntidad);
@@ -306,7 +309,7 @@ export class ImportacionesController {
     } catch {
       throw new BadRequestException('El mapeo o los links deben ser JSON validos');
     }
-    const { rows } = this.importacionesService.parseCsv(file.buffer, columnMapping);
+    const { rows } = this.importacionesService.parseCsv(file.buffer, columnMapping, 'tgi_rural');
     if (rows.length === 0) throw new BadRequestException('No se encontraron filas');
 
     const resultado = await this.importacionesService.importTgiRural(rows, personLinks, req.user?.idEntidad);
