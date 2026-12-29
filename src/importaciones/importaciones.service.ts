@@ -63,6 +63,9 @@ const CAMPOS_TGI_URBANO_INTERNAL = [
 const CAMPOS_TGI_RURAL_INTERNAL = [
   'nombre',
   'apellido',
+  'tipo_doc',
+  'nro_doc',
+  'cuit',
   'numero_padron',
   'direccion_padron',
   'manzana',
@@ -1072,7 +1075,24 @@ export class ImportacionesService {
       const nom = normalizarTexto(row.nombre || '');
       const ape = normalizarTexto(row.apellido || '');
       const apNom = normalizarTexto(row.apellido_nombre || '');
+      const dni = (row.nro_doc || '').trim();
+      const cuit = (row.cuit || '').trim();
 
+      // 1) Máxima prioridad: documento (DNI/CUIT)
+      if (dni && dni.length > 3) {
+        const p = personas.find(
+          (x) => x.nroDoc && (x.nroDoc === dni || x.nroDoc.includes(dni)),
+        );
+        if (p) return p;
+      }
+
+      // 2) CUIT/CUIL
+      if (cuit && cuit.length > 3) {
+        const p = personas.find((x) => x.cuit && x.cuit === cuit);
+        if (p) return p;
+      }
+
+      // 3) Nombre normalizado
       const estrictoCSV = normalizarEstricto(apNom || `${ape}${nom}`);
       return personas.find((p) => {
         const estrictoDB = normalizarEstricto(
