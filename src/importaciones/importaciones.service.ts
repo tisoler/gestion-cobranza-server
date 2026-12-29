@@ -242,6 +242,22 @@ function personaExisteEnSets(
   return hashes.some((h) => sets.hashSet.has(h));
 }
 
+/**
+ * Agrega las claves de identidad de una fila a los sets de matching,
+ * para que filas posteriores del MISMO CSV se dedupliquen entre sí
+ * (y no solo contra las personas ya existentes en la DB).
+ */
+function agregarFilaASets(
+  row: Record<string, string>,
+  sets: PersonaMatchingSets,
+): void {
+  for (const k of clavesDniParaMatch(row.nro_doc)) sets.docSet.add(k);
+  for (const k of clavesCuitParaMatch(row.cuit)) sets.cuitSet.add(k);
+
+  for (const k of todasLasClavesNombre(row)) sets.nombreClavesSet.add(k);
+  for (const h of generarHashesIdentidad(row)) sets.hashSet.add(h);
+}
+
 function datosNombreParaPersistir(row: Record<string, string>) {
   const prep = prepararFilaParaMatching(row);
   let nombreFinal = prep.nombre;
@@ -358,7 +374,10 @@ export class ImportacionesService {
         existente: existe,
       };
       if (existe) existentes.push(filaResultado);
-      else nuevas.push(filaResultado);
+      else {
+        nuevas.push(filaResultado);
+        agregarFilaASets(row, sets);
+      }
     }
 
     return { totalFilas: rows.length, nuevas, existentes };
@@ -702,9 +721,12 @@ export class ImportacionesService {
     const personasEntidad = await this.cargarPersonasParaMatching(idEntidad);
     const sets = buildMatchingSets(personasEntidad);
 
-    const nuevasParaInsertar = rows.filter(
-      (row) => !personaExisteEnSets(row, sets),
-    );
+    const nuevasParaInsertar: Record<string, string>[] = [];
+    for (const row of rows) {
+      if (personaExisteEnSets(row, sets)) continue;
+      nuevasParaInsertar.push(row);
+      agregarFilaASets(row, sets);
+    }
 
     if (nuevasParaInsertar.length === 0) return { cantidadAgregadas: 0 };
 
